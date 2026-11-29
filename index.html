@@ -359,9 +359,9 @@
 
         <div class="box">
           <h3>Tangan Kanan (Sisi Kanan Kamera)</h3>
-          <div><b>Pinch (Jempol+Telunjuk)</b> — Lempar Kunai</div>
+          <div><b>Finger Gun (Telunjuk lurus, jempol turun)</b> — Tembak Kunai</div>
           <div><b>2 Jari (Peace) -&gt; Buka 5 Jari</b> — <b>Katon</b> (hancurin perisai)</div>
-          <div><b>Tanduk (Telunjuk+Kelingking) -&gt; Kepal</b> — <b>Raiton</b> (tembus baja)</div>
+          <div><b>3 Jari -&gt; Kepal (Fist)</b> — <b>Raiton</b> (tembus baja)</div>
           <div><b>5 Jari Terbuka</b> — <b>Futon</b> (pantulin serangan turret)</div>
         </div>
       </div>
@@ -705,10 +705,19 @@
         const ringExt = isExtended(16, 14);
         const pinkyExt = isExtended(20, 18);
 
-        const pinchDist = dist2D(lm[4], lm[8]);
-        if (pinchDist < palmSize * 0.38 && !middleExt && !ringExt) return "PINCH";
+        // Finger Gun: only index extended
+        if (indexExt && !middleExt && !ringExt && !pinkyExt) {
+          // Thumb dropped/curled toward index base (5) or middle knuckle (6) = SHOOT!
+          const thumbDropDist = dist2D(lm[4], lm[6]);
+          const thumbUpDist = dist2D(lm[4], lm[5]);
+          if (thumbDropDist < palmSize * 0.55 || thumbUpDist < palmSize * 0.45) {
+            return "GUN_FIRE";
+          }
+          return "GUN_AIM";
+        }
+
         if (indexExt && middleExt && !ringExt && !pinkyExt) return "KATON_SEAL";
-        if (indexExt && !middleExt && !ringExt && pinkyExt) return "RAITON_SEAL";
+        if (indexExt && middleExt && ringExt && !pinkyExt) return "RAITON_SEAL";
         if (indexExt && middleExt && ringExt && pinkyExt) return "OPEN_PALM";
         if (!indexExt && !middleExt && !ringExt && !pinkyExt) return "FIST";
         return "NEUTRAL";
@@ -1351,7 +1360,7 @@
         else if (mouseSim.futonTrigger) {
           gesture = "OPEN_PALM";
           mouseSim.futonTrigger = false;
-        } else if (mouseSim.kunaiPressed) gesture = "PINCH";
+        } else if (mouseSim.kunaiPressed) gesture = "GUN_FIRE";
       }
 
       jutsuState.kunaiCooldown = Math.max(0, jutsuState.kunaiCooldown - dt);
@@ -1387,16 +1396,22 @@
           jutsuState.activeChargeType = null;
           jutsuState.charge = 0;
         }
-      } else if (gesture === "PINCH") {
+      } else if (gesture === "GUN_FIRE") {
         jutsuState.activeChargeType = null;
         jutsuState.charge = 0;
         if (jutsuState.kunaiCooldown <= 0) {
           fireKunai();
           jutsuState.kunaiCooldown = 0.24;
         }
-        jutsuName.textContent = "KUNAI THROW";
+        jutsuName.textContent = "KUNAI: DOR!";
+        jutsuName.style.color = "#facc15";
+        jutsuHint.textContent = "Jempol turun = tembak beruntun";
+      } else if (gesture === "GUN_AIM") {
+        jutsuState.activeChargeType = null;
+        jutsuState.charge = 0;
+        jutsuName.textContent = "FINGER GUN (SIAP)";
         jutsuName.style.color = "#e2e8f0";
-        jutsuHint.textContent = "Tahan pinch untuk lempar beruntun";
+        jutsuHint.textContent = "Turunkan jempol untuk menembak Kunai!";
       } else {
         if (jutsuState.activeChargeType && jutsuState.charge < 0.7) {
           jutsuState.activeChargeType = null;
@@ -1405,7 +1420,7 @@
         if (!jutsuState.activeChargeType) {
           jutsuName.textContent = "SIAPKAN SEGEL";
           jutsuName.style.color = "#94a3b8";
-          jutsuHint.textContent = "Pinch = Kunai | 2 Jari = Katon | Tanduk = Raiton | 5 Jari = Futon";
+          jutsuHint.textContent = "Finger Gun = Kunai | 2 Jari = Katon | 3 Jari = Raiton | 5 Jari = Futon";
         }
       }
       jutsuState.lastGesture = gesture;
