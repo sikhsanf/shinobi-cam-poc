@@ -50,6 +50,19 @@
       transform: translate(-50%, -50%) scale(1.4);
       filter: drop-shadow(0 0 8px #f97316);
     }
+    #gaze-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 6px #38bdf8;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: transform 0.06s linear;
+    }
 
     .hud-top {
       position: absolute;
@@ -308,7 +321,7 @@
   <div id="damage-flash"></div>
 
   <div id="hud">
-    <div id="crosshair"></div>
+    <div id="crosshair"><div id="gaze-dot"></div></div>
     <div id="duck-warning">SERANGAN ATAS — NUNDUK (C / CTRL)!</div>
 
     <div class="hud-top">
@@ -632,11 +645,15 @@
 
         this.yawFilter = new OneEuroFilter(1.8, 0.06);
         this.pitchFilter = new OneEuroFilter(1.5, 0.04);
+        this.gazeXFilter = new OneEuroFilter(1.2, 0.02);
+        this.gazeYFilter = new OneEuroFilter(1.2, 0.02);
 
         this.state = {
           headDetected: false,
           yawRate: 0,
           pitchRate: 0,
+          gazeX: 0,
+          gazeY: 0,
           handDetected: false,
           handInZone: false,
           gesture: "NEUTRAL"
@@ -791,6 +808,38 @@
             this.state.headDetected = true;
             this.state.yawRate = yawRate;
             this.state.pitchRate = pitchRate;
+
+            // Iris tracking for soft-aim assist (landmarks 468 & 473)
+            if (flm.length >= 478) {
+              const lCenterX = ((1 - flm[33].x) + (1 - flm[133].x)) * 0.5;
+              const lWidth = Math.max(0.01, Math.abs(flm[133].x - flm[33].x));
+              const lGazeX = ((1 - flm[468].x) - lCenterX) / (lWidth * 0.35);
+
+              const rCenterX = ((1 - flm[362].x) + (1 - flm[263].x)) * 0.5;
+              const rWidth = Math.max(0.01, Math.abs(flm[263].x - flm[362].x));
+              const rGazeX = ((1 - flm[473].x) - rCenterX) / (rWidth * 0.35);
+
+              const lCenterY = (flm[159].y + flm[145].y) * 0.5;
+              const lHeight = Math.max(0.006, Math.abs(flm[145].y - flm[159].y));
+              const lGazeY = (flm[468].y - lCenterY) / (lHeight * 0.5);
+
+              const rCenterY = (flm[386].y + flm[374].y) * 0.5;
+              const rHeight = Math.max(0.006, Math.abs(flm[374].y - flm[386].y));
+              const rGazeY = (flm[473].y - rCenterY) / (rHeight * 0.5);
+
+              const rawGX = Math.max(-1, Math.min(1, (lGazeX + rGazeX) * 0.5));
+              const rawGY = Math.max(-1, Math.min(1, (lGazeY + rGazeY) * 0.5));
+              this.state.gazeX = this.gazeXFilter.filter(rawGX, tSec);
+              this.state.gazeY = this.gazeYFilter.filter(rawGY, tSec);
+
+              // Draw iris dots on PiP
+              this.ctx.fillStyle = "#38bdf8";
+              [flm[468], flm[473]].forEach((iris) => {
+                this.ctx.beginPath();
+                this.ctx.arc((1 - iris.x) * w, iris.y * h, 2.5, 0, Math.PI * 2);
+                this.ctx.fill();
+              });
+            }
 
             if (yawRate > 0.15) this.headStatusEl.textContent = "LOOK RIGHT ->";
             else if (yawRate < -0.15) this.headStatusEl.textContent = "<- LOOK LEFT";
@@ -1074,19 +1123,24 @@
     }
 
     function getAimDirection() {
-      const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.pitch, player.yaw, 0, "YXZ"));
+      // Apply subtle iris gaze micro-offset (does NOT rotate camera)
+      const gazeYaw = player.yaw - (player.gazeX || 0) * 0.14;
+      const gazePitch = Math.max(-1.05, Math.min(1.05, player.pitch - (player.gazeY || 0) * 0.10));
+      const gazeDir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(gazePitch, gazeYaw, 0, "YXZ"));
+      const camDir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.pitch, player.yaw, 0, "YXZ"));
+
       let bestTarget = null;
-      let bestDot = 0.96;
+      let bestDot = 0.945; // ~19 deg cone around gaze ray
       for (const t of targets) {
         const toTarget = t.mesh.position.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(camera.position).normalize();
-        const dot = dir.dot(toTarget);
+        const dot = gazeDir.dot(toTarget);
         if (dot > bestDot) {
           bestDot = dot;
           bestTarget = toTarget;
         }
       }
-      if (bestTarget) dir.lerp(bestTarget, 0.55).normalize();
-      return dir;
+      if (bestTarget) return camDir.lerp(bestTarget, 0.62).normalize();
+      return camDir.lerp(gazeDir, 0.45).normalize();
     }
 
     function fireKunai() {
@@ -1351,8 +1405,15 @@
         if (vision.headDetected) {
           player.yaw -= vision.yawRate * 2.0 * dt;
           player.pitch = Math.max(-0.95, Math.min(0.95, player.pitch - vision.pitchRate * 1.1 * dt));
+          player.gazeX = vision.gazeX;
+          player.gazeY = vision.gazeY;
+        } else {
+          player.gazeX = 0;
+          player.gazeY = 0;
         }
       } else if (controlMode === "mouse") {
+        player.gazeX = 0;
+        player.gazeY = 0;
         if (mouseSim.katonCharging) gesture = "KATON_SEAL";
         else if (jutsuState.activeChargeType === "KATON" && !mouseSim.katonCharging) gesture = "OPEN_PALM";
         else if (mouseSim.raitonCharging) gesture = "RAITON_SEAL";
@@ -1426,6 +1487,12 @@
       jutsuState.lastGesture = gesture;
       chargeBar.style.width = `${Math.round(jutsuState.charge * 100)}%`;
       crosshair.classList.toggle("charged", jutsuState.charge >= 0.7);
+      const gazeDot = document.getElementById("gaze-dot");
+      if (gazeDot) {
+        const gx = (player.gazeX || 0) * 18;
+        const gy = (player.gazeY || 0) * 14;
+        gazeDot.style.transform = `translate(calc(-50% + ${gx}px), calc(-50% + ${gy}px))`;
+      }
 
       // Crouch (Nunduk) & Movement
       player.crouching = Boolean(keys["KeyC"] || keys["ControlLeft"] || keys["ControlRight"]);
