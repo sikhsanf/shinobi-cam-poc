@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHINOBI-CAM // Hand-Tracking Ninja FPS (PoC)</title>
+  <title>SHINOBI-CAM // Head + Hand Ninja FPS (PoC)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
@@ -41,7 +41,7 @@
     #crosshair::before, #crosshair::after {
       content: "";
       position: absolute;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border-radius: 2px;
     }
     #crosshair::before { top: 13px; left: 0; width: 28px; height: 2px; }
@@ -111,7 +111,7 @@
       left: 50%;
       transform: translateX(-50%);
       text-align: center;
-      min-width: 280px;
+      min-width: 300px;
     }
     #jutsu-name {
       font-size: 18px;
@@ -140,12 +140,13 @@
       transition: width 0.05s linear;
     }
 
+    /* Webcam PiP on bottom-right */
     #cam-box {
       position: absolute;
       bottom: 20px;
       right: 20px;
-      width: 240px;
-      height: 180px;
+      width: 260px;
+      height: 195px;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid rgba(148, 163, 184, 0.35);
@@ -161,8 +162,19 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.7);
       color: #38bdf8;
+    }
+    #head-status {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #a78bfa;
     }
 
     #duck-warning {
@@ -170,7 +182,7 @@
       top: 28%;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(239, 68, 68, 0.85);
+      background: rgba(239, 68, 68, 0.88);
       color: #fff;
       font-weight: 800;
       font-size: 14px;
@@ -206,7 +218,7 @@
       padding: 20px;
     }
     .card {
-      max-width: 680px;
+      max-width: 720px;
       width: 100%;
       background: #111827;
       border: 1px solid rgba(148, 163, 184, 0.25);
@@ -309,53 +321,53 @@
       </div>
 
       <div class="panel" style="text-align: right;">
-        <div style="font-size: 12px; color: #94a3b8; font-weight: 700;">WAVE <span id="wave-text">1</span></div>
+        <div style="font-size: 12px; color: #94a3b8; font-weight: 700;">DOJO TRAINING // TARGETS: <span id="targets-text">0</span></div>
         <div style="font-size: 24px; font-weight: 800; color: #facc15;" id="score-text">0</div>
-        <div style="font-size: 11px; color: #cbd5e1;" id="mode-label">MODE: WEBCAM</div>
+        <div style="font-size: 11px; color: #cbd5e1;" id="mode-label">MODE: HEAD + HAND</div>
       </div>
     </div>
 
     <div id="jutsu-hud" class="panel">
       <div id="jutsu-name">SIAPKAN SEGEL</div>
-      <div id="jutsu-hint">Arahkan tangan kanan ke kamera</div>
+      <div id="jutsu-hint">Taruh tangan kanan di kotak hijau (kanan kamera)</div>
       <div id="charge-wrap"><div id="charge-bar"></div></div>
     </div>
 
     <div id="cam-box">
       <video id="webcam" autoplay playsinline muted></video>
-      <canvas id="cam-canvas" width="240" height="180"></canvas>
-      <div id="cam-status">INIT...</div>
+      <canvas id="cam-canvas" width="260" height="195"></canvas>
+      <div id="cam-status">HAND: --</div>
+      <div id="head-status">HEAD: --</div>
     </div>
   </div>
 
   <div id="overlay">
     <div class="card">
-      <h1 id="overlay-title">SHINOBI-CAM // PoC</h1>
+      <h1 id="overlay-title">SHINOBI-CAM // Head + Hand PoC</h1>
       <p class="subtitle" id="overlay-desc">
-        Prototype FPS Ninja: Tangan kiri <b>WASD + Nunduk</b>, tangan kanan di depan kamera buat <b>gerak kamera &amp; segel jurus</b>.
+        <b>Kepala</b> buat nengok (gerak kamera), <b>Tangan Kanan</b> di sisi kanan kamera buat segel jurus &amp; shoot (nggak nutupin muka!), <b>Tangan Kiri</b> buat WASD + Nunduk. Target latihan statis + Sound FX aktif!
       </p>
 
       <div class="grid">
         <div class="box">
-          <h3>Tangan Kiri (Keyboard)</h3>
+          <h3>Tangan Kiri &amp; Kepala</h3>
+          <div><span class="kbd">Nengok Kanan/Kiri</span> — Putar kamera kanan/kiri</div>
           <div><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> — Gerak &amp; Strafe</div>
-          <div><span class="kbd">C</span> / <span class="kbd">Ctrl</span> — <b>Nunduk</b> (hindari tebasan atas!)</div>
-          <div><span class="kbd">Space</span> — Lompat</div>
-          <div><span class="kbd">Shift</span> — Shunshin Dash</div>
+          <div><span class="kbd">C</span> / <span class="kbd">Ctrl</span> — <b>Nunduk</b> (hindari serangan merah!)</div>
+          <div><span class="kbd">Space</span> — Lompat | <span class="kbd">Shift</span> — Shunshin Dash</div>
         </div>
 
         <div class="box">
-          <h3>Tangan Kanan (Kamera)</h3>
-          <div><b>Geser Telapak</b> — Putar kamera kiri/kanan/atas/bawah</div>
+          <h3>Tangan Kanan (Sisi Kanan Kamera)</h3>
           <div><b>Pinch (Jempol+Telunjuk)</b> — Lempar Kunai</div>
-          <div><b>2 Jari (Peace) -&gt; Buka 5 Jari</b> — Charge &amp; Tembak <b>Katon (Api)</b></div>
-          <div><b>Tanduk (Telunjuk+Kelingking) -&gt; Kepal</b> — Charge &amp; Tembak <b>Raiton (Petir)</b></div>
-          <div><b>5 Jari Terbuka</b> — <b>Futon</b> (Deflect proyektil musuh)</div>
+          <div><b>2 Jari (Peace) -&gt; Buka 5 Jari</b> — <b>Katon</b> (hancurin perisai)</div>
+          <div><b>Tanduk (Telunjuk+Kelingking) -&gt; Kepal</b> — <b>Raiton</b> (tembus baja)</div>
+          <div><b>5 Jari Terbuka</b> — <b>Futon</b> (pantulin serangan turret)</div>
         </div>
       </div>
 
       <div class="btn-row">
-        <button id="btn-webcam" class="btn-primary">Mulai dengan Webcam (Hand Tracking)</button>
+        <button id="btn-webcam" class="btn-primary">Mulai dengan Webcam (Head + Hand)</button>
         <button id="btn-mouse" class="btn-secondary">Mode Simulasi Mouse (Tanpa Kamera)</button>
       </div>
       <div id="error-msg"></div>
@@ -366,11 +378,193 @@
     import * as THREE from "https://esm.sh/three@0.170.0";
     import {
       FilesetResolver,
-      HandLandmarker
+      HandLandmarker,
+      FaceLandmarker
     } from "https://esm.sh/@mediapipe/tasks-vision@0.10.18";
 
     // ==========================================
-    // 1. HAND TRACKER + ONE EURO FILTER
+    // 1. WEB AUDIO API SOUND SYNTHESIZER
+    // ==========================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.noiseBuffer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          // Pre-generate 1 sec white noise buffer
+          const sr = this.ctx.sampleRate;
+          this.noiseBuffer = this.ctx.createBuffer(1, sr, sr);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < sr; i++) data[i] = Math.random() * 2 - 1;
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume();
+      }
+
+      playKunai() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(2400, t);
+        filter.frequency.exponentialRampToValueAtTime(700, t + 0.09);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(t);
+        src.stop(t + 0.1);
+      }
+
+      playKaton() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        // Fireball roar
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(900, t);
+        filter.frequency.exponentialRampToValueAtTime(140, t + 0.45);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.45, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(t);
+        src.stop(t + 0.48);
+
+        // Sub punch
+        const osc = this.ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(150, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.25);
+        const og = this.ctx.createGain();
+        og.gain.setValueAtTime(0.35, t);
+        og.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(og).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.28);
+      }
+
+      playRaiton() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(1400, t);
+        osc.frequency.exponentialRampToValueAtTime(110, t + 0.18);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.2);
+      }
+
+      playFuton() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 2.5;
+        filter.frequency.setValueAtTime(400, t);
+        filter.frequency.exponentialRampToValueAtTime(1800, t + 0.15);
+        filter.frequency.exponentialRampToValueAtTime(300, t + 0.35);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(t);
+        src.stop(t + 0.36);
+      }
+
+      playHit(blocked = false) {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = blocked ? "square" : "sine";
+        osc.frequency.setValueAtTime(blocked ? 220 : 660, t);
+        osc.frequency.exponentialRampToValueAtTime(blocked ? 140 : 880, t + 0.08);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.09);
+      }
+
+      playBreak() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t + i * 0.04);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.16, t + i * 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.16);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t + i * 0.04);
+          osc.stop(t + i * 0.04 + 0.16);
+        });
+      }
+
+      playDash() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(1600, t);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(t);
+        src.stop(t + 0.12);
+      }
+
+      playHurt() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(130, t);
+        osc.frequency.exponentialRampToValueAtTime(55, t + 0.2);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ==========================================
+    // 2. HEAD + HAND TRACKER (ONE EURO FILTER)
     // ==========================================
     class LowPassFilter {
       constructor(alpha) {
@@ -391,7 +585,7 @@
     }
 
     class OneEuroFilter {
-      constructor(minCutoff = 1.2, beta = 0.04, dCutoff = 1.0) {
+      constructor(minCutoff = 1.4, beta = 0.05, dCutoff = 1.0) {
         this.minCutoff = minCutoff;
         this.beta = beta;
         this.dCutoff = dCutoff;
@@ -423,47 +617,65 @@
       return Math.hypot(a.x - b.x, a.y - b.y);
     }
 
-    class HandTracker {
-      constructor(videoEl, canvasEl, statusEl) {
+    class VisionTracker {
+      constructor(videoEl, canvasEl, handStatusEl, headStatusEl) {
         this.video = videoEl;
         this.canvas = canvasEl;
         this.ctx = canvasEl.getContext("2d");
-        this.statusEl = statusEl;
+        this.handStatusEl = handStatusEl;
+        this.headStatusEl = headStatusEl;
 
-        this.landmarker = null;
+        this.handLandmarker = null;
+        this.faceLandmarker = null;
         this.ready = false;
         this.lastVideoTime = -1;
 
-        this.filterX = new OneEuroFilter(1.5, 0.05);
-        this.filterY = new OneEuroFilter(1.5, 0.05);
+        this.yawFilter = new OneEuroFilter(1.8, 0.06);
+        this.pitchFilter = new OneEuroFilter(1.5, 0.04);
 
         this.state = {
-          detected: false,
-          palmX: 0.5,
-          palmY: 0.5,
+          headDetected: false,
           yawRate: 0,
           pitchRate: 0,
+          handDetected: false,
+          handInZone: false,
           gesture: "NEUTRAL"
         };
       }
 
       async init() {
-        this.statusEl.textContent = "LOADING MODEL...";
+        this.handStatusEl.textContent = "LOADING AI...";
+        this.headStatusEl.textContent = "WAIT...";
+
         const vision = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm"
         );
 
-        this.landmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath:
-              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numHands: 1
-        });
+        const [handLm, faceLm] = await Promise.all([
+          HandLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numHands: 1
+          }),
+          FaceLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numFaces: 1
+          })
+        ]);
 
-        this.statusEl.textContent = "OPENING CAM...";
+        this.handLandmarker = handLm;
+        this.faceLandmarker = faceLm;
+
+        this.handStatusEl.textContent = "OPENING CAM...";
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { width: 640, height: 480, facingMode: "user" },
           audio: false
@@ -477,7 +689,8 @@
         });
 
         this.ready = true;
-        this.statusEl.textContent = "TRACKING ACTIVE";
+        this.handStatusEl.textContent = "HAND READY";
+        this.headStatusEl.textContent = "HEAD READY";
       }
 
       classifyGesture(lm) {
@@ -493,107 +706,128 @@
         const pinkyExt = isExtended(20, 18);
 
         const pinchDist = dist2D(lm[4], lm[8]);
-        if (pinchDist < palmSize * 0.38 && !middleExt && !ringExt) {
-          return "PINCH";
-        }
-        if (indexExt && middleExt && !ringExt && !pinkyExt) {
-          return "KATON_SEAL";
-        }
-        if (indexExt && !middleExt && !ringExt && pinkyExt) {
-          return "RAITON_SEAL";
-        }
-        if (indexExt && middleExt && ringExt && pinkyExt) {
-          return "OPEN_PALM";
-        }
-        if (!indexExt && !middleExt && !ringExt && !pinkyExt) {
-          return "FIST";
-        }
+        if (pinchDist < palmSize * 0.38 && !middleExt && !ringExt) return "PINCH";
+        if (indexExt && middleExt && !ringExt && !pinkyExt) return "KATON_SEAL";
+        if (indexExt && !middleExt && !ringExt && pinkyExt) return "RAITON_SEAL";
+        if (indexExt && middleExt && ringExt && pinkyExt) return "OPEN_PALM";
+        if (!indexExt && !middleExt && !ringExt && !pinkyExt) return "FIST";
         return "NEUTRAL";
       }
 
       update(nowMs) {
-        if (!this.ready || !this.landmarker) return this.state;
+        if (!this.ready) return this.state;
 
         const w = this.canvas.width;
         const h = this.canvas.height;
 
+        // Draw mirrored webcam feed
         this.ctx.save();
         this.ctx.translate(w, 0);
         this.ctx.scale(-1, 1);
         this.ctx.drawImage(this.video, 0, 0, w, h);
         this.ctx.restore();
 
-        const dzX = 0.12;
-        const dzY = 0.14;
-        this.ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
-        this.ctx.lineWidth = 1.5;
-        this.ctx.strokeRect(
-          (0.5 - dzX) * w,
-          (0.5 - dzY) * h,
-          dzX * 2 * w,
-          dzY * 2 * h
-        );
+        // Draw Right-Side Hand Action Zone (mirrored X: 0.54 -> 0.96)
+        const zoneX = 0.54;
+        const zoneY = 0.18;
+        const zoneW = 0.42;
+        const zoneH = 0.76;
+
+        this.ctx.strokeStyle = this.state.handInZone ? "rgba(74, 222, 128, 0.85)" : "rgba(56, 189, 248, 0.5)";
+        this.ctx.lineWidth = 2;
+        this.ctx.strokeRect(zoneX * w, zoneY * h, zoneW * w, zoneH * h);
+        this.ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+        this.ctx.font = "bold 9px sans-serif";
+        this.ctx.fillText("AREA TANGAN KANAN", zoneX * w + 5, zoneY * h + 12);
 
         if (this.video.currentTime !== this.lastVideoTime) {
           this.lastVideoTime = this.video.currentTime;
-          const results = this.landmarker.detectForVideo(this.video, nowMs);
+          const tSec = nowMs * 0.001;
 
-          if (results.landmarks && results.landmarks.length > 0) {
-            const lm = results.landmarks[0];
-            const tSec = nowMs * 0.001;
+          // 1. FACE / HEAD TRACKING (Camera View)
+          const faceRes = this.faceLandmarker.detectForVideo(this.video, nowMs);
+          if (faceRes.faceLandmarks && faceRes.faceLandmarks.length > 0) {
+            const flm = faceRes.faceLandmarks[0];
+            // Mirrored X coords
+            const noseX = 1.0 - flm[1].x;
+            const cheekAX = 1.0 - flm[234].x;
+            const cheekBX = 1.0 - flm[454].x;
+            const faceCenterX = (cheekAX + cheekBX) * 0.5;
+            const faceWidth = Math.max(0.05, Math.abs(cheekAX - cheekBX));
 
-            const rawX = 1.0 - lm[9].x;
-            const rawY = lm[9].y;
+            // Positive when looking right in mirrored view
+            const rawYawOffset = (noseX - faceCenterX) / faceWidth;
+            const smoothYaw = this.yawFilter.filter(rawYawOffset, tSec);
 
-            const smoothX = this.filterX.filter(rawX, tSec);
-            const smoothY = this.filterY.filter(rawY, tSec);
+            const noseY = flm[1].y;
+            const topY = flm[10].y;
+            const chinY = flm[152].y;
+            const faceCenterY = (topY + chinY) * 0.5;
+            const faceHeight = Math.max(0.05, Math.abs(chinY - topY));
+            const rawPitchOffset = (noseY - faceCenterY) / faceHeight - 0.04;
+            const smoothPitch = this.pitchFilter.filter(rawPitchOffset, tSec);
 
-            const dx = smoothX - 0.5;
-            const dy = smoothY - 0.5;
-
+            const yawDZ = 0.07;
             let yawRate = 0;
-            if (Math.abs(dx) > dzX) {
-              yawRate = Math.sign(dx) * Math.min(1, (Math.abs(dx) - dzX) / (0.5 - dzX));
+            if (Math.abs(smoothYaw) > yawDZ) {
+              yawRate = Math.sign(smoothYaw) * Math.min(1, (Math.abs(smoothYaw) - yawDZ) / 0.25);
             }
 
+            const pitchDZ = 0.08;
             let pitchRate = 0;
-            if (Math.abs(dy) > dzY) {
-              pitchRate = Math.sign(dy) * Math.min(1, (Math.abs(dy) - dzY) / (0.5 - dzY));
+            if (Math.abs(smoothPitch) > pitchDZ) {
+              pitchRate = Math.sign(smoothPitch) * Math.min(1, (Math.abs(smoothPitch) - pitchDZ) / 0.22);
             }
 
-            const gesture = this.classifyGesture(lm);
+            this.state.headDetected = true;
+            this.state.yawRate = yawRate;
+            this.state.pitchRate = pitchRate;
 
-            this.state = {
-              detected: true,
-              palmX: smoothX,
-              palmY: smoothY,
-              yawRate,
-              pitchRate,
-              gesture
-            };
+            if (yawRate > 0.15) this.headStatusEl.textContent = "LOOK RIGHT ->";
+            else if (yawRate < -0.15) this.headStatusEl.textContent = "<- LOOK LEFT";
+            else this.headStatusEl.textContent = "HEAD CENTER";
+            this.headStatusEl.style.color = "#c084fc";
 
-            this.statusEl.textContent = gesture;
-            this.statusEl.style.color = "#4ade80";
-
-            this.ctx.fillStyle = "#facc15";
-            for (const p of lm) {
-              this.ctx.beginPath();
-              this.ctx.arc((1 - p.x) * w, p.y * h, 2.5, 0, Math.PI * 2);
-              this.ctx.fill();
-            }
-
-            this.ctx.strokeStyle = "#f97316";
-            this.ctx.lineWidth = 2;
+            // Draw nose dot for head tracking feedback
+            this.ctx.fillStyle = "#c084fc";
             this.ctx.beginPath();
-            this.ctx.arc(smoothX * w, smoothY * h, 7, 0, Math.PI * 2);
-            this.ctx.stroke();
+            this.ctx.arc(noseX * w, noseY * h, 4.5, 0, Math.PI * 2);
+            this.ctx.fill();
           } else {
-            this.state.detected = false;
+            this.state.headDetected = false;
             this.state.yawRate = 0;
             this.state.pitchRate = 0;
+            this.headStatusEl.textContent = "NO FACE";
+            this.headStatusEl.style.color = "#f87171";
+          }
+
+          // 2. HAND TRACKING (Right Side Action Zone)
+          const handRes = this.handLandmarker.detectForVideo(this.video, nowMs);
+          if (handRes.landmarks && handRes.landmarks.length > 0) {
+            const hlm = handRes.landmarks[0];
+            const palmX = 1.0 - hlm[9].x;
+            const palmY = hlm[9].y;
+            const inZone = palmX >= zoneX - 0.05; // Right half of screen
+
+            this.state.handDetected = true;
+            this.state.handInZone = inZone;
+            this.state.gesture = inZone ? this.classifyGesture(hlm) : "NEUTRAL";
+
+            this.handStatusEl.textContent = inZone ? this.state.gesture : "GESER KE KANAN";
+            this.handStatusEl.style.color = inZone ? "#4ade80" : "#facc15";
+
+            this.ctx.fillStyle = inZone ? "#facc15" : "#94a3b8";
+            for (const p of hlm) {
+              this.ctx.beginPath();
+              this.ctx.arc((1 - p.x) * w, p.y * h, 2.3, 0, Math.PI * 2);
+              this.ctx.fill();
+            }
+          } else {
+            this.state.handDetected = false;
+            this.state.handInZone = false;
             this.state.gesture = "NEUTRAL";
-            this.statusEl.textContent = "NO HAND";
-            this.statusEl.style.color = "#f87171";
+            this.handStatusEl.textContent = "NO HAND";
+            this.handStatusEl.style.color = "#f87171";
           }
         }
 
@@ -602,7 +836,7 @@
     }
 
     // ==========================================
-    // 2. THREE.JS GAME LOOP & NINJA MECHANICS
+    // 3. THREE.JS DOJO + STATIC TARGETS
     // ==========================================
     const canvas = document.getElementById("game-canvas");
     const hud = document.getElementById("hud");
@@ -618,7 +852,7 @@
     const dashBar = document.getElementById("dash-bar");
     const dashText = document.getElementById("dash-text");
     const postureBadge = document.getElementById("posture-badge");
-    const waveText = document.getElementById("wave-text");
+    const targetsText = document.getElementById("targets-text");
     const scoreText = document.getElementById("score-text");
     const modeLabel = document.getElementById("mode-label");
     const jutsuName = document.getElementById("jutsu-name");
@@ -632,6 +866,7 @@
     const videoEl = document.getElementById("webcam");
     const camCanvas = document.getElementById("cam-canvas");
     const camStatus = document.getElementById("cam-status");
+    const headStatus = document.getElementById("head-status");
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -640,7 +875,7 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b101b);
-    scene.fog = new THREE.FogExp2(0x0b101b, 0.028);
+    scene.fog = new THREE.FogExp2(0x0b101b, 0.025);
 
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.rotation.order = "YXZ";
@@ -651,7 +886,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    scene.add(new THREE.AmbientLight(0x94a3b8, 0.65));
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.7));
     const dirLight = new THREE.DirectionalLight(0xfff1e6, 1.1);
     dirLight.position.set(12, 24, 10);
     dirLight.castShadow = true;
@@ -692,13 +927,13 @@
       addBox(px, 3, pz, 1.4, 6, 1.4, pillarMat);
     });
 
-    [[0, -6], [-6, 0], [6, 0], [0, 6]].forEach(([cx, cz]) => {
+    [[0, -5], [-6, 0], [6, 0], [0, 5]].forEach(([cx, cz]) => {
       addBox(cx, 0.52, cz, 2.6, 1.05, 1.0, crateMat);
     });
 
     let running = false;
     let controlMode = "webcam";
-    let handTracker = null;
+    let tracker = null;
 
     const player = {
       pos: new THREE.Vector3(0, 1.7, 10),
@@ -713,8 +948,7 @@
       dashCooldown: 0,
       dashTimer: 0,
       dashDir: new THREE.Vector3(),
-      score: 0,
-      wave: 1
+      score: 0
     };
 
     const keys = {};
@@ -735,10 +969,8 @@
 
     const projectiles = [];
     const enemyProjectiles = [];
-    const enemies = [];
+    const targets = [];
     const effects = [];
-    let waveSpawnRemaining = 0;
-    let spawnTimer = 0;
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
@@ -807,6 +1039,7 @@
       player.dashDir.copy(dir);
       player.dashTimer = 0.16;
       player.dashCooldown = 1.6;
+      sfx.playDash();
     }
 
     function spawnRingEffect(pos, color, maxScale = 4, duration = 0.35) {
@@ -833,21 +1066,22 @@
 
     function getAimDirection() {
       const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(player.pitch, player.yaw, 0, "YXZ"));
-      let bestEnemy = null;
-      let bestDot = 0.965;
-      for (const e of enemies) {
-        const toEnemy = e.mesh.position.clone().add(new THREE.Vector3(0, 0.9, 0)).sub(camera.position).normalize();
-        const dot = dir.dot(toEnemy);
+      let bestTarget = null;
+      let bestDot = 0.96;
+      for (const t of targets) {
+        const toTarget = t.mesh.position.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(camera.position).normalize();
+        const dot = dir.dot(toTarget);
         if (dot > bestDot) {
           bestDot = dot;
-          bestEnemy = toEnemy;
+          bestTarget = toTarget;
         }
       }
-      if (bestEnemy) dir.lerp(bestEnemy, 0.55).normalize();
+      if (bestTarget) dir.lerp(bestTarget, 0.55).normalize();
       return dir;
     }
 
     function fireKunai() {
+      sfx.playKunai();
       const dir = getAimDirection();
       const geo = new THREE.ConeGeometry(0.09, 0.45, 6);
       geo.rotateX(Math.PI / 2);
@@ -855,109 +1089,154 @@
       mesh.position.copy(camera.position).addScaledVector(dir, 0.8);
       mesh.lookAt(mesh.position.clone().add(dir));
       scene.add(mesh);
-      projectiles.push({ mesh, vel: dir.multiplyScalar(36), type: "KUNAI", damage: 34, life: 2.0 });
+      projectiles.push({ mesh, vel: dir.multiplyScalar(36), type: "KUNAI", damage: 35, life: 2.0 });
     }
 
     function fireKaton() {
+      sfx.playKaton();
       const dir = getAimDirection();
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
       mesh.position.copy(camera.position).addScaledVector(dir, 1.0);
       scene.add(mesh);
-      projectiles.push({ mesh, vel: dir.multiplyScalar(22), type: "KATON", damage: 110, life: 2.5 });
+      projectiles.push({ mesh, vel: dir.multiplyScalar(22), type: "KATON", damage: 120, life: 2.5 });
     }
 
     function fireRaiton() {
+      sfx.playRaiton();
       const dir = getAimDirection();
       const start = camera.position.clone().add(new THREE.Vector3(0, -0.15, 0));
       const raycaster = new THREE.Raycaster(camera.position, dir, 0.5, 45);
-      const hits = raycaster.intersectObjects(enemies.map((e) => e.mesh), true);
+      const hits = raycaster.intersectObjects(targets.map((t) => t.mesh), true);
 
       let endPoint = start.clone().addScaledVector(dir, 40);
       if (hits.length > 0) {
         endPoint = hits[0].point;
         const hitMesh = hits[0].object;
-        const enemy = enemies.find((e) => e.mesh === hitMesh || e.mesh.children.includes(hitMesh));
-        if (enemy) damageEnemy(enemy, 140, "RAITON");
+        const target = targets.find((t) => t.mesh === hitMesh || t.mesh.children.includes(hitMesh));
+        if (target) damageTarget(target, 150, "RAITON");
       }
       spawnBeamEffect(start, endPoint, 0x38bdf8);
       spawnRingEffect(endPoint, 0x38bdf8, 2.5, 0.25);
     }
 
     function fireFuton() {
+      sfx.playFuton();
       const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
       spawnRingEffect(player.pos.clone().addScaledVector(forward, 1.8).setY(1.0), 0x67e8f9, 5.5, 0.35);
 
-      for (const e of enemies) {
-        const toEnemy = e.mesh.position.clone().sub(player.pos);
-        if (toEnemy.length() < 7.5) {
-          toEnemy.y = 0;
-          toEnemy.normalize();
-          e.mesh.position.addScaledVector(toEnemy, 4.0);
-          damageEnemy(e, 20, "FUTON");
-        }
-      }
-
       for (const ep of enemyProjectiles) {
-        if (ep.mesh.position.distanceTo(player.pos) < 6.5 && !ep.reflected) {
+        if (ep.mesh.position.distanceTo(player.pos) < 7.0 && !ep.reflected) {
           ep.reflected = true;
           ep.vel.negate().multiplyScalar(1.6);
           ep.mesh.material.color.setHex(0x38bdf8);
+          sfx.playHit(false);
         }
       }
     }
 
-    function spawnEnemy() {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 14 + Math.random() * 2;
-      const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius;
+    // Static Dojo Targets
+    const STATIC_SLOTS = [
+      { x: 0, z: -2, type: "DUMMY" },
+      { x: -7, z: -4, type: "DUMMY" },
+      { x: 7, z: -4, type: "SHIELD" },
+      { x: -11, z: 3, type: "ARMOR" },
+      { x: 11, z: 3, type: "TURRET" },
+      { x: -4, z: -11, type: "TURRET" },
+      { x: 4, z: -11, type: "SHIELD" }
+    ];
 
-      const roll = Math.random();
-      let type = "GRUNT";
-      if (player.wave >= 2 && roll > 0.65) type = "SHIELD";
-      if (roll < 0.35) type = "TENGU";
-
+    function spawnStaticTarget(slot) {
       const group = new THREE.Group();
-      group.position.set(x, 0, z);
+      group.position.set(slot.x, 0, slot.z);
 
-      if (type === "GRUNT") {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.9), new THREE.MeshStandardMaterial({ color: 0x7e22ce }));
-        body.position.y = 0.85;
-        group.add(body);
-        enemies.push({ mesh: group, type, hp: 65, speed: 3.8, cooldown: 1.5 });
-      } else if (type === "SHIELD") {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 1.0), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
-        body.position.y = 0.95;
-        const shield = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.6, 0.15), new THREE.MeshStandardMaterial({ color: 0x92400e }));
-        shield.position.set(0, 0.95, 0.65);
-        group.add(body, shield);
-        enemies.push({ mesh: group, type, hp: 120, speed: 2.3, cooldown: 2.0, hasShield: true, shieldMesh: shield });
+      // Wooden stand post
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.16, 1.1, 8),
+        new THREE.MeshStandardMaterial({ color: 0x78350f })
+      );
+      post.position.y = 0.55;
+      group.add(post);
+
+      if (slot.type === "DUMMY") {
+        const board = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 0.65, 0.18, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfef08a })
+        );
+        board.rotation.x = Math.PI / 2;
+        board.position.y = 1.35;
+        const bullseye = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.28, 0.2, 16),
+          new THREE.MeshStandardMaterial({ color: 0xef4444 })
+        );
+        bullseye.rotation.x = Math.PI / 2;
+        bullseye.position.y = 1.35;
+        group.add(board, bullseye);
+        targets.push({ mesh: group, slot, type: "DUMMY", hp: 60, cooldown: 0 });
+      } else if (slot.type === "SHIELD") {
+        const core = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 1.2, 0.7),
+          new THREE.MeshStandardMaterial({ color: 0xb91c1c })
+        );
+        core.position.y = 1.3;
+        const shield = new THREE.Mesh(
+          new THREE.BoxGeometry(1.2, 1.4, 0.16),
+          new THREE.MeshStandardMaterial({ color: 0x92400e })
+        );
+        shield.position.set(0, 1.3, 0.55);
+        group.add(core, shield);
+        targets.push({ mesh: group, slot, type: "SHIELD", hp: 100, hasShield: true, shieldMesh: shield, cooldown: 0 });
+      } else if (slot.type === "ARMOR") {
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.65, 0),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.2 })
+        );
+        core.position.y = 1.4;
+        group.add(core);
+        targets.push({ mesh: group, slot, type: "ARMOR", hp: 120, cooldown: 0 });
       } else {
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.9, 8), new THREE.MeshStandardMaterial({ color: 0x0f766e }));
-        body.position.y = 1.05;
-        group.add(body);
-        enemies.push({ mesh: group, type, hp: 80, speed: 2.6, cooldown: 2.4 });
+        // TURRET - Stationary, shoots high attacks so player can practice Nunduk & Futon
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 0.9, 0.9),
+          new THREE.MeshStandardMaterial({ color: 0x0f766e })
+        );
+        head.position.y = 1.52;
+        group.add(head);
+        targets.push({ mesh: group, slot, type: "TURRET", hp: 80, cooldown: 2.5 + Math.random() * 1.5 });
       }
 
       scene.add(group);
     }
 
-    function damageEnemy(enemy, amount, sourceType) {
-      if (enemy.hasShield && sourceType === "KUNAI") {
-        spawnRingEffect(enemy.mesh.position.clone().setY(1.0), 0xfacc15, 1.5, 0.2);
+    function damageTarget(target, amount, sourceType) {
+      if (target.hasShield && sourceType === "KUNAI") {
+        sfx.playHit(true);
+        spawnRingEffect(target.mesh.position.clone().setY(1.2), 0xfacc15, 1.5, 0.2);
         return;
       }
-      if (enemy.hasShield && (sourceType === "KATON" || sourceType === "RAITON")) {
-        enemy.hasShield = false;
-        if (enemy.shieldMesh) enemy.shieldMesh.visible = false;
+      if (target.type === "ARMOR" && sourceType === "KUNAI") {
+        amount = 15; // Armored target resists kunai; use Raiton!
       }
-      enemy.hp -= amount;
-      if (enemy.hp <= 0) {
-        scene.remove(enemy.mesh);
-        const idx = enemies.indexOf(enemy);
-        if (idx !== -1) enemies.splice(idx, 1);
-        player.score += enemy.type === "SHIELD" ? 150 : 100;
-        spawnRingEffect(enemy.mesh.position.clone().setY(0.8), 0xf97316, 2.8, 0.3);
+      if (target.hasShield && (sourceType === "KATON" || sourceType === "RAITON")) {
+        target.hasShield = false;
+        if (target.shieldMesh) target.shieldMesh.visible = false;
+      }
+
+      target.hp -= amount;
+      if (target.hp <= 0) {
+        sfx.playBreak();
+        scene.remove(target.mesh);
+        const idx = targets.indexOf(target);
+        if (idx !== -1) targets.splice(idx, 1);
+        player.score += target.type === "DUMMY" ? 100 : 150;
+        spawnRingEffect(target.mesh.position.clone().setY(1.0), 0xf97316, 2.8, 0.3);
+
+        // Respawn static target at same slot after 3s
+        const slotCopy = target.slot;
+        setTimeout(() => {
+          if (running) spawnStaticTarget(slotCopy);
+        }, 3000);
+      } else {
+        sfx.playHit(false);
       }
     }
 
@@ -972,37 +1251,25 @@
       mesh.position.set(fromPos.x, 1.52, fromPos.z);
       mesh.lookAt(mesh.position.clone().add(dir));
       scene.add(mesh);
-      enemyProjectiles.push({ mesh, vel: dir.multiplyScalar(13.5), life: 3.5, reflected: false });
+      enemyProjectiles.push({ mesh, vel: dir.multiplyScalar(11.5), life: 4.0, reflected: false });
     }
 
     function takePlayerDamage(amount) {
       if (player.dashTimer > 0) return;
+      sfx.playHurt();
       player.hp = Math.max(0, player.hp - amount);
       damageFlash.style.opacity = "1";
       setTimeout(() => (damageFlash.style.opacity = "0"), 140);
-      if (player.hp <= 0) endGame();
-    }
-
-    function startWave(waveNum) {
-      player.wave = waveNum;
-      waveSpawnRemaining = 4 + waveNum * 2;
-      spawnTimer = 0.5;
-    }
-
-    function endGame() {
-      running = false;
-      if (document.pointerLockElement === canvas) document.exitPointerLock();
-      hud.style.display = "none";
-      overlay.style.display = "flex";
-      overlayTitle.textContent = "SHINOBI FALLEN";
-      overlayDesc.innerHTML = `Wave tercapai: <b>${player.wave}</b> | Skor akhir: <b>${player.score}</b>.<br>Siap coba lagi?`;
+      if (player.hp <= 0) {
+        player.hp = 100; // In Dojo Training, auto-reset HP so practice continues
+      }
     }
 
     function resetGame() {
-      for (const e of enemies) scene.remove(e.mesh);
+      for (const t of targets) scene.remove(t.mesh);
       for (const p of projectiles) scene.remove(p.mesh);
       for (const ep of enemyProjectiles) scene.remove(ep.mesh);
-      enemies.length = 0;
+      targets.length = 0;
       projectiles.length = 0;
       enemyProjectiles.length = 0;
 
@@ -1015,20 +1282,22 @@
       player.dashCooldown = 0;
       jutsuState.activeChargeType = null;
       jutsuState.charge = 0;
-      startWave(1);
+
+      for (const slot of STATIC_SLOTS) spawnStaticTarget(slot);
     }
 
     btnWebcam.addEventListener("click", async () => {
+      sfx.init();
       errorMsg.style.display = "none";
       btnWebcam.disabled = true;
-      btnWebcam.textContent = "Menyiapkan Kamera & Model AI...";
+      btnWebcam.textContent = "Menyiapkan Kamera & Model AI (Face + Hand)...";
       try {
         controlMode = "webcam";
         camBox.style.display = "block";
-        modeLabel.textContent = "MODE: WEBCAM";
-        if (!handTracker) {
-          handTracker = new HandTracker(videoEl, camCanvas, camStatus);
-          await handTracker.init();
+        modeLabel.textContent = "MODE: HEAD + HAND";
+        if (!tracker) {
+          tracker = new VisionTracker(videoEl, camCanvas, camStatus, headStatus);
+          await tracker.init();
         }
         resetGame();
         overlay.style.display = "none";
@@ -1039,11 +1308,12 @@
         errorMsg.style.display = "block";
       } finally {
         btnWebcam.disabled = false;
-        btnWebcam.textContent = "Mulai dengan Webcam (Hand Tracking)";
+        btnWebcam.textContent = "Mulai dengan Webcam (Head + Hand)";
       }
     });
 
     btnMouse.addEventListener("click", () => {
+      sfx.init();
       controlMode = "mouse";
       camBox.style.display = "none";
       modeLabel.textContent = "MODE: MOUSE SIM (1=Katon, 2=Raiton, E=Futon)";
@@ -1066,12 +1336,12 @@
       }
 
       let gesture = "NEUTRAL";
-      if (controlMode === "webcam" && handTracker) {
-        const hand = handTracker.update(now);
-        gesture = hand.gesture;
-        if (hand.detected) {
-          player.yaw -= hand.yawRate * 2.1 * dt;
-          player.pitch = Math.max(-1.05, Math.min(1.05, player.pitch - hand.pitchRate * 1.3 * dt));
+      if (controlMode === "webcam" && tracker) {
+        const vision = tracker.update(now);
+        gesture = vision.gesture;
+        if (vision.headDetected) {
+          player.yaw -= vision.yawRate * 2.0 * dt;
+          player.pitch = Math.max(-0.95, Math.min(0.95, player.pitch - vision.pitchRate * 1.1 * dt));
         }
       } else if (controlMode === "mouse") {
         if (mouseSim.katonCharging) gesture = "KATON_SEAL";
@@ -1109,7 +1379,7 @@
           jutsuState.futonCooldown = 0.85;
           jutsuName.textContent = "FUTON: WIND DEFLECT!";
           jutsuName.style.color = "#67e8f9";
-          jutsuHint.textContent = "Menolak musuh & memantulkan proyektil!";
+          jutsuHint.textContent = "Memantulkan serangan turret!";
         }
       } else if (gesture === "FIST") {
         if (jutsuState.activeChargeType === "RAITON" && jutsuState.charge >= 0.7) {
@@ -1182,34 +1452,24 @@
       camera.rotation.y = player.yaw;
       camera.rotation.x = player.pitch;
 
-      if (waveSpawnRemaining > 0) {
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          spawnEnemy();
-          waveSpawnRemaining--;
-          spawnTimer = Math.max(0.7, 2.0 - player.wave * 0.15);
-        }
-      } else if (enemies.length === 0) {
-        startWave(player.wave + 1);
-      }
-
+      // Update Projectiles
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.mesh.position.addScaledVector(p.vel, dt);
         p.life -= dt;
 
         let hit = false;
-        for (const e of enemies) {
-          if (p.mesh.position.distanceTo(e.mesh.position.clone().setY(1.0)) < (p.type === "KATON" ? 1.4 : 0.9)) {
+        for (const t of targets) {
+          if (p.mesh.position.distanceTo(t.mesh.position.clone().setY(1.25)) < (p.type === "KATON" ? 1.5 : 0.95)) {
             if (p.type === "KATON") {
               spawnRingEffect(p.mesh.position, 0xf97316, 4.5, 0.35);
-              for (const other of [...enemies]) {
+              for (const other of [...targets]) {
                 if (other.mesh.position.distanceTo(p.mesh.position) < 4.0) {
-                  damageEnemy(other, p.damage, "KATON");
+                  damageTarget(other, p.damage, "KATON");
                 }
               }
             } else {
-              damageEnemy(e, p.damage, p.type);
+              damageTarget(t, p.damage, p.type);
             }
             hit = true;
             break;
@@ -1221,33 +1481,19 @@
         }
       }
 
-      for (const e of enemies) {
-        const toPlayer = player.pos.clone().sub(e.mesh.position);
-        toPlayer.y = 0;
-        const d = toPlayer.length();
-        toPlayer.normalize();
-        e.mesh.lookAt(player.pos.x, 0, player.pos.z);
-
-        if (e.type === "TENGU") {
-          if (d > 9) e.mesh.position.addScaledVector(toPlayer, e.speed * dt);
-          e.cooldown -= dt;
-          if (e.cooldown <= 0) {
-            spawnHighAttack(e.mesh.position);
-            e.cooldown = 2.6;
-          }
-        } else {
-          if (d > 1.4) {
-            e.mesh.position.addScaledVector(toPlayer, e.speed * dt);
-          } else {
-            e.cooldown -= dt;
-            if (e.cooldown <= 0) {
-              takePlayerDamage(15);
-              e.cooldown = 1.2;
-            }
+      // Update Static Targets (always face player; turrets shoot slow high attacks)
+      for (const t of targets) {
+        t.mesh.lookAt(player.pos.x, 0, player.pos.z);
+        if (t.type === "TURRET") {
+          t.cooldown -= dt;
+          if (t.cooldown <= 0) {
+            spawnHighAttack(t.mesh.position);
+            t.cooldown = 3.2;
           }
         }
       }
 
+      // Update Turret High Projectiles
       let incomingHighAttack = false;
       for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
         const ep = enemyProjectiles[i];
@@ -1256,7 +1502,7 @@
 
         if (!ep.reflected) {
           const horizDist = Math.hypot(ep.mesh.position.x - player.pos.x, ep.mesh.position.z - player.pos.z);
-          if (horizDist < 7.0) incomingHighAttack = true;
+          if (horizDist < 7.5) incomingHighAttack = true;
           if (horizDist < 0.75 && player.pos.y > 1.15) {
             takePlayerDamage(20);
             scene.remove(ep.mesh);
@@ -1264,9 +1510,9 @@
             continue;
           }
         } else {
-          for (const e of [...enemies]) {
-            if (ep.mesh.position.distanceTo(e.mesh.position.clone().setY(1.2)) < 1.2) {
-              damageEnemy(e, 90, "FUTON");
+          for (const t of [...targets]) {
+            if (ep.mesh.position.distanceTo(t.mesh.position.clone().setY(1.3)) < 1.2) {
+              damageTarget(t, 100, "FUTON");
               ep.life = 0;
               break;
             }
@@ -1298,7 +1544,7 @@
       hpText.textContent = `${player.hp} / ${player.maxHp}`;
       dashBar.style.width = `${Math.max(0, 1 - player.dashCooldown / 1.6) * 100}%`;
       dashText.textContent = player.dashCooldown <= 0 ? "READY" : `${player.dashCooldown.toFixed(1)}s`;
-      waveText.textContent = player.wave;
+      targetsText.textContent = targets.length;
       scoreText.textContent = player.score;
 
       renderer.render(scene, camera);
